@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f8" />
+    <meta name="description" content="A private, offline-first personal task board." />
+    <title>Personal Task Board</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Personal Task Board home">
+          <span class="brand-mark" aria-hidden="true">✓</span>
+          <span>Taskboard</span>
+        </a>
+        <div class="header-actions">
+          <label class="search-box">
+            <span class="sr-only">Search tasks</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+            <input id="search-input" type="search" placeholder="Search tasks..." autocomplete="off" />
+            <kbd>/</kbd>
+          </label>
+          <button class="button button-primary" id="new-task-button" type="button"><span aria-hidden="true">＋</span> New task</button>
+          <button class="button button-quiet" id="import-button" type="button">Import</button>
+          <input id="import-input" type="file" accept="application/json,.json" hidden />
+          <button class="button button-quiet" id="export-button" type="button">Export</button>
+          <details class="options-menu">
+            <summary aria-label="More options" title="More options"><span aria-hidden="true">•••</span></summary>
+            <div class="menu-panel">
+              <label class="menu-toggle"><input id="hide-completed-input" type="checkbox" /> Hide completed</label>
+              <button id="delete-completed-button" class="menu-danger" type="button">Delete all completed</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">YOUR SPACE, YOUR PACE</p>
+            <h1 id="page-title">Personal Task Board</h1>
+            <p class="subtitle">A little clarity for everything on your plate.</p>
+          </div>
+          <p class="offline-note"><span aria-hidden="true">●</span> Private and offline</p>
+        </section>
+
+        <section class="filter-row" aria-label="Task filters">
+          <div id="active-filters" class="active-filters" aria-live="polite"></div>
+          <button id="clear-filters-button" class="text-button" type="button" hidden>Clear filters</button>
+        </section>
+        <div id="app-message" class="app-message" role="status" aria-live="polite" hidden></div>
+        <p id="reorder-hint" class="reorder-hint" hidden>Reordering is paused while filters are active. Clear filters to drag tasks; use each card's controls to move or reorder.</p>
+
+        <section id="board" class="board" aria-label="Task board">
+          <section class="column" data-status="todo" aria-labelledby="todo-heading">
+            <div class="column-heading"><div class="column-title"><span class="column-dot dot-todo"></span><h2 id="todo-heading">To Do</h2><span class="task-count" data-count="todo">0</span></div><span class="column-caption">Ready when you are</span></div>
+            <div class="task-list" data-list="todo"></div>
+          </section>
+          <section class="column" data-status="inprogress" aria-labelledby="progress-heading">
+            <div class="column-heading"><div class="column-title"><span class="column-dot dot-progress"></span><h2 id="progress-heading">In Progress</h2><span class="task-count" data-count="inprogress">0</span></div><span class="column-caption">One step at a time</span></div>
+            <div class="task-list" data-list="inprogress"></div>
+          </section>
+          <section class="column" data-status="done" aria-labelledby="done-heading">
+            <div class="column-heading"><div class="column-title"><span class="column-dot dot-done"></span><h2 id="done-heading">Done</h2><span class="task-count" data-count="done">0</span></div><span class="column-caption">Look at you go</span></div>
+            <div class="task-list" data-list="done"></div>
+          </section>
+        </section>
+      </main>
+      <footer class="app-footer"><span>Your tasks stay on this device.</span><span>Make a backup with Export.</span></footer>
+    </div>
+
+    <dialog id="task-dialog" class="task-dialog" aria-labelledby="dialog-title">
+      <form id="task-form" novalidate>
+        <div class="dialog-header">
+          <div><p class="eyebrow" id="dialog-eyebrow">TASK DETAILS</p><h2 id="dialog-title">Edit task</h2></div>
+          <button class="icon-button" id="close-dialog-button" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <div id="quick-fields">
+          <label class="field-label" for="quick-title">What needs doing?</label>
+          <input id="quick-title" class="text-input" maxlength="240" required placeholder="Give your task a name" />
+          <p id="quick-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div id="detail-fields" hidden>
+          <label class="field-label" for="task-title">Title <span class="required-mark">*</span></label>
+          <input id="task-title" class="text-input" maxlength="240" required />
+          <label class="field-label" for="task-description">Description</label>
+          <textarea id="task-description" class="text-input text-area" rows="3" maxlength="5000" placeholder="Add a few helpful details..."></textarea>
+          <div class="field-grid">
+            <div><label class="field-label" for="task-due-date">Due date</label><input id="task-due-date" class="text-input" type="date" /></div>
+            <div><label class="field-label" for="task-tags">Hashtags</label><input id="task-tags" class="text-input" placeholder="work, errands" /><span class="field-help">Separate tags with commas or spaces.</span></div>
+          </div>
+          <section class="comments-section" aria-labelledby="comments-heading">
+            <div class="section-label"><h3 id="comments-heading">Comments</h3><span id="comment-count-label"></span></div>
+            <ol id="comment-list" class="comment-list"></ol>
+            <div class="comment-entry"><label class="sr-only" for="new-comment">Add a comment</label><input id="new-comment" class="text-input" maxlength="2000" placeholder="Write a comment..." /><button id="add-comment-button" class="button button-secondary" type="button">Add</button></div>
+          </section>
+          <p id="task-metadata" class="metadata"></p>
+          <p id="detail-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="dialog-footer">
+          <button id="delete-task-button" class="button button-danger" type="button" hidden>Delete task</button>
+          <span class="dialog-spacer"></span>
+          <button id="cancel-dialog-button" class="button button-secondary" type="button">Cancel</button>
+          <button id="save-task-button" class="button button-primary" type="submit">Save task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
