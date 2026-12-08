@@ -16,6 +16,7 @@ const form = $("#task-form") as HTMLFormElement;
 const message = $("#app-message");
 const searchInput = $("#search-input") as HTMLInputElement;
 const hideCompletedInput = $("#hide-completed-input") as HTMLInputElement;
+const showDescriptionsInput = $("#show-descriptions-input") as HTMLInputElement;
 const filterState: TaskFilters = { search: "", hashtags: new Set() };
 const loaded = loadBrowserBoard();
 let state = loaded.state;
@@ -98,7 +99,7 @@ function renderCard(task: Task, filtered: boolean): HTMLElement {
   titleButton.setAttribute("aria-label", `Edit task: ${task.title}`);
   card.append(titleButton);
 
-  if (task.description) {
+  if (task.description && !state.settings.hideDescriptions) {
     const description = create("p", "card-description", task.description);
     card.append(description);
   }
@@ -151,6 +152,7 @@ function renderCard(task: Task, filtered: boolean): HTMLElement {
 
 function render(): void {
   hideCompletedInput.checked = state.settings.hideCompleted;
+  showDescriptionsInput.checked = !state.settings.hideDescriptions;
   const visibleTasks = filterTasks(state.tasks, filterState);
   const filtered = filterState.search.trim().length > 0 || filterState.hashtags.size > 0;
   const filters = $("#active-filters");
@@ -320,6 +322,9 @@ $("#import-input").addEventListener("change", (event) => {
 $("#export-button").addEventListener("click", exportData);
 $("#hide-completed-input").addEventListener("change", () => {
   commit({ ...state, settings: { ...state.settings, hideCompleted: hideCompletedInput.checked } });
+});
+$("#show-descriptions-input").addEventListener("change", () => {
+  commit({ ...state, settings: { ...state.settings, hideDescriptions: !showDescriptionsInput.checked } });
 });
 $("#delete-completed-button").addEventListener("click", () => {
   const count = state.tasks.filter((task) => task.status === "done").length;

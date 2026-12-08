@@ -13,7 +13,7 @@ test("built standalone file opens offline and supports task creation and moving"
   await card.getByLabel(/Move "Offline smoke test" to column/).selectOption("inprogress");
   await expect(page.locator("#app-message")).toContainText("Task moved");
   await card.getByRole("button", { name: "Edit task: Offline smoke test" }).click();
-  await page.getByLabel("Description").fill("A task created in the standalone file.");
+  await page.getByRole("textbox", { name: "Description" }).fill("A task created in the standalone file.");
   await page.getByLabel("Due date").fill("2026-12-31");
   await page.getByLabel("Hashtags").fill("work, personal");
   await page.getByLabel("Add a comment").fill("First note");
@@ -21,6 +21,12 @@ test("built standalone file opens offline and supports task creation and moving"
   await expect(page.locator("#comment-list")).toContainText("First note");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator('[data-list="inprogress"]')).toContainText("A task created in the standalone file.");
+  await page.getByLabel("More options").click();
+  await page.getByLabel("Show task descriptions").uncheck();
+  await expect(card.locator(".card-description")).toHaveCount(0);
+  await page.getByLabel("Show task descriptions").check();
+  await expect(card.locator(".card-description")).toHaveText("A task created in the standalone file.");
+  await page.getByLabel("More options").click();
   await page.getByRole("button", { name: "#work" }).click();
   await page.getByLabel("Search tasks").fill("offline smoke");
   await expect(page.locator(".task-card")).toHaveCount(1);

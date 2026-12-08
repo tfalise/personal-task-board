@@ -24,11 +24,11 @@ export interface Task {
 export interface BoardState {
   schemaVersion: 1;
   tasks: Task[];
-  settings: { hideCompleted: boolean };
+  settings: { hideCompleted: boolean; hideDescriptions: boolean };
 }
 
 export function emptyBoard(): BoardState {
-  return { schemaVersion: 1, tasks: [], settings: { hideCompleted: false } };
+  return { schemaVersion: 1, tasks: [], settings: { hideCompleted: false, hideDescriptions: false } };
 }
 
 export function normalizeHashtag(value: string): string {
@@ -58,7 +58,11 @@ export function validateBoard(value: unknown): BoardState {
   if (!isRecord(value) || value.schemaVersion !== 1 || !Array.isArray(value.tasks) || !isRecord(value.settings)) {
     throw new Error("This file is not a supported Personal Task Board backup.");
   }
-  if (value.tasks.length > 10_000 || typeof value.settings.hideCompleted !== "boolean") {
+  if (
+    value.tasks.length > 10_000 ||
+    typeof value.settings.hideCompleted !== "boolean" ||
+    (value.settings.hideDescriptions !== undefined && typeof value.settings.hideDescriptions !== "boolean")
+  ) {
     throw new Error("The backup exceeds supported limits or has invalid settings.");
   }
 
@@ -113,5 +117,12 @@ export function validateBoard(value: unknown): BoardState {
       comments,
     };
   });
-  return { schemaVersion: 1, tasks, settings: { hideCompleted: value.settings.hideCompleted } };
+  return {
+    schemaVersion: 1,
+    tasks,
+    settings: {
+      hideCompleted: value.settings.hideCompleted,
+      hideDescriptions: value.settings.hideDescriptions === true,
+    },
+  };
 }
