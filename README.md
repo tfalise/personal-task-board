@@ -19,4 +19,4 @@ Import validates a versioned backup before replacing the entire board and asks f
 
 ## GitHub Actions
 
-The Build workflow checks types, runs unit tests, builds and checks the standalone HTML, runs a `file://` Chromium smoke test, then uploads `personal-task-board.html` as the `personal-task-board` artifact. Download it from the workflow run's **Artifacts** section.
+The Build workflow checks types, runs unit tests, builds and checks the standalone HTML, runs a `file://` Chromium smoke test, then uploads `personal-task-board.html` as the `personal-task-board` artifact. Download it from the workflow run's **Artifacts** section. Successful pushes to `main` and manually dispatched runs on `main` also publish a release containing the HTML file, tagged with the run ID and attempt. Pull request runs do not publish releases.
