@@ -29,6 +29,7 @@
             <summary aria-label="More options" title="More options"><span aria-hidden="true">•••</span></summary>
             <div class="menu-panel">
               <label class="menu-toggle"><input id="hide-completed-input" type="checkbox" /> Hide completed</label>
+              <label class="menu-toggle"><input id="show-descriptions-input" type="checkbox" /> Show task descriptions</label>
               <button id="delete-completed-button" class="menu-danger" type="button">Delete all completed</button>
             </div>
           </details>
@@ -36,15 +37,6 @@
       </header>
 
       <main>
-        <section class="page-intro" aria-labelledby="page-title">
-          <div>
-            <p class="eyebrow">YOUR SPACE, YOUR PACE</p>
-            <h1 id="page-title">Personal Task Board</h1>
-            <p class="subtitle">A little clarity for everything on your plate.</p>
-          </div>
-          <p class="offline-note"><span aria-hidden="true">●</span> Private and offline</p>
-        </section>
-
         <section class="filter-row" aria-label="Task filters">
           <div id="active-filters" class="active-filters" aria-live="polite"></div>
           <button id="clear-filters-button" class="text-button" type="button" hidden>Clear filters</button>

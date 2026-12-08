@@ -7,6 +7,11 @@ describe("backup validation", () => {
     expect(parseBackup(JSON.stringify(emptyBoard()))).toEqual(emptyBoard());
   });
 
+  it("defaults the description visibility setting for older backups", () => {
+    const olderBackup = { schemaVersion: 1, tasks: [], settings: { hideCompleted: false } };
+    expect(parseBackup(JSON.stringify(olderBackup)).settings.hideDescriptions).toBe(false);
+  });
+
   it("rejects malformed, unsupported, or invalid task data", () => {
     expect(() => parseBackup("{")).toThrow("valid JSON");
     expect(() => parseBackup(JSON.stringify({ schemaVersion: 2, tasks: [], settings: { hideCompleted: false } }))).toThrow("supported");
