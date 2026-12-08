@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 
 test("built standalone file opens offline and supports task creation and moving", async ({ page }) => {
   await page.goto(pathToFileURL(resolve("dist/personal-task-board.html")).href);
-  await expect(page.getByRole("heading", { name: "Personal Task Board" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "To Do" })).toBeVisible();
   await page.getByRole("button", { name: /New task/i }).click();
   await page.getByLabel("What needs doing?").fill("Offline smoke test");
   await page.getByRole("button", { name: "Create task" }).click();
